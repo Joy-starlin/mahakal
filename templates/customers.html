@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block body %}
+<h1>Customers and credit</h1><div class="card">
+<table><thead><tr><th>Customer</th><th>Phone</th><th class="n">Owes (UGX)</th><th class="n">Oldest, days</th><th>Credit limit</th><th>Record payment</th></tr></thead><tbody>
+{% for c in rows %}{% set o=info[c.id] %}<tr><td>{{c.name}}<div class="mute">{{c.kind}}</div></td><td>{{c.phone}}</td>
+<td class="n">{{ o[0]|ugx if c.kind=='contractor' }}</td><td class="n {{ 'bad' if o[1]>30 }}">{{ o[1] if o[0] }}</td>
+<td>{% if c.kind=='contractor' %}{% if session.role=='manager' %}<form method="post" action="{{ url_for('customer_limit',cid=c.id) }}" class="row">
+<input type="number" min="0" name="limit" value="{{c.credit_limit}}" aria-label="Credit limit"><button class="alt small">Save</button></form>{% else %}{{c.credit_limit|ugx}}{% endif %}{% endif %}</td>
+<td>{% if o[0] and session.role=='accountant' %}<form method="post" action="{{ url_for('customer_pay',cid=c.id) }}" class="row">
+<input type="number" min="1" max="{{o[0]}}" name="amount" placeholder="Amount" required aria-label="Payment amount"><select name="method"><option value="cash">Cash</option><option value="mobile">Mobile</option><option value="bank">Bank</option></select><button class="small">Record</button></form>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% if session.role=='manager' %}<form method="post" action="{{ url_for('customer_add') }}" class="card"><h2>Add customer</h2><div class="grid">
+<div><label for="cn">Name</label><input id="cn" name="name" required></div><div><label for="cph">Phone</label><input id="cph" name="phone"></div>
+<div><label for="ck">Type</label><select id="ck" name="kind"><option value="contractor">Contractor</option><option value="retail">Retail</option></select></div>
+<div><label for="cl">Credit limit (contractors)</label><input id="cl" name="limit" type="number" min="0" value="0"></div></div><p><button>Add customer</button></p></form>
+<p class="mute">Payments are recorded by the accountant and clear the oldest invoices first.</p>{% endif %}{% endblock %}

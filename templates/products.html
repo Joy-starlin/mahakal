@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block body %}
+<h1>Products and prices</h1><div class="card">
+<table><thead><tr><th>Item</th><th class="n">Avg cost</th><th class="n">Stock</th><th>Retail</th><th>Wholesale</th><th>Wholesale from</th><th>Reorder at</th><th></th></tr></thead><tbody>
+{% for p in rows %}<tr><td><form id="pf{{p.id}}" method="post" action="{{ url_for('product_update',pid=p.id) }}"></form>{{p.name}}<div class="mute">{{p.category}} · {{p.sku}}</div></td><td class="n">{{p.cost|ugx}}</td><td class="n">{{p.stock}}</td>
+<td><input type="number" min="1" name="retail" value="{{p.retail}}" form="pf{{p.id}}" aria-label="Retail price"></td><td><input type="number" min="1" name="wholesale" value="{{p.wholesale}}" form="pf{{p.id}}" aria-label="Wholesale price"></td>
+<td><input type="number" min="1" name="wmin" value="{{p.wholesale_min}}" form="pf{{p.id}}" aria-label="Wholesale quantity"></td><td><input type="number" min="0" name="reorder" value="{{p.reorder}}" form="pf{{p.id}}" aria-label="Reorder level"></td>
+<td><button class="alt small" form="pf{{p.id}}">Save</button></td></tr>{% endfor %}</tbody></table></div>
+<form method="post" action="{{ url_for('product_add') }}" class="card"><h2>Add product</h2><div class="grid">
+<div><label for="a1">SKU</label><input id="a1" name="sku" required></div><div><label for="a2">Name</label><input id="a2" name="name" required></div>
+<div><label for="a3">Category</label><input id="a3" name="category" required></div><div><label for="a4">Cost (UGX)</label><input id="a4" type="number" min="1" name="cost" required></div>
+<div><label for="a5">Retail price</label><input id="a5" type="number" min="1" name="retail" required></div><div><label for="a6">Wholesale price</label><input id="a6" type="number" min="1" name="wholesale" required></div>
+<div><label for="a7">Wholesale from qty</label><input id="a7" type="number" min="1" name="wmin" required></div><div><label for="a8">Reorder level</label><input id="a8" type="number" min="0" name="reorder" required></div></div>
+<p><button>Add product</button></p></form>{% endblock %}

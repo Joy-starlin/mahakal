@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block body %}
+<h1>User accounts</h1><div class="card">
+<table><thead><tr><th>User</th><th>Role</th><th>Status</th><th>Set new password</th><th></th></tr></thead><tbody>
+{% for u in rows %}<tr><td>{{u.name}}<div class="mute">{{u.username}}</div></td><td>{{labels[u.role]}}</td>
+<td><span class="pill {{ 'good' if u.active else 'void' }}">{{ 'active' if u.active else 'disabled' }}</span></td>
+<td><form method="post" action="{{ url_for('user_reset',uid=u.id) }}" class="row"><input type="password" name="password" minlength="6" placeholder="New password" required aria-label="New password for {{u.username}}"><button class="alt small">Set</button></form></td>
+<td>{% if u.id!=session.uid %}<form method="post" action="{{ url_for('user_toggle',uid=u.id) }}"><button class="alt small">{{ 'Disable' if u.active else 'Enable' }}</button></form>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+<form method="post" action="{{ url_for('user_add') }}" class="card"><h2>Create account</h2><div class="grid">
+<div><label for="n">Full name</label><input id="n" name="name" required></div><div><label for="u">Username</label><input id="u" name="username" minlength="3" maxlength="20" required></div>
+<div><label for="r">Role</label><select id="r" name="role">{% for k,v in labels.items() %}<option value="{{k}}">{{v}}</option>{% endfor %}</select></div>
+<div><label for="p">Password (6+ characters)</label><input id="p" name="password" type="password" minlength="6" required></div></div>
+<p><button>Create account</button></p><p class="mute">Passwords are stored hashed, so nobody can read them back. Give new staff their password in person and ask them to change it under Password.</p></form>{% endblock %}

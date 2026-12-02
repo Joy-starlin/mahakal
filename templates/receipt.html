@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block body %}
+<div class="card"><img class="doc-logo" src="{{ url_for('static', filename='logo.png') }}" alt="Mahakal General Traders"><h1>Receipt #{{s.id}} {% if s.status=='void' %}<span class="pill void">VOID</span>{% endif %}</h1>
+<p class="mute">{{s.created}} · {{s.cust}} · served by {{s.clerk}} · gate pass <b>{{s.gp}}</b> ({{s.gps}})</p>
+<table><thead><tr><th>Item</th><th class="n">Qty</th><th class="n">Price</th><th class="n">Amount</th></tr></thead><tbody>
+{% for i in items %}<tr><td>{{i.name}}</td><td class="n">{{i.qty}}</td><td class="n">{{i.price|ugx}}</td><td class="n">{{(i.qty*i.price)|ugx}}</td></tr>{% endfor %}
+<tr><td colspan="3" class="n"><b>Total (UGX)</b></td><td class="n"><b>{{s.total|ugx}}</b></td></tr></tbody></table>
+<p>Paid by: {% for p in pays %}{{p.method}} {{p.amount|ugx}}{{ ', ' if not loop.last }}{% endfor %}</p>
+<p class="noprint"><button onclick="print()">Print receipt</button> <a class="btn alt" href="{{ url_for('sales') }}">All sales</a></p></div>{% endblock %}

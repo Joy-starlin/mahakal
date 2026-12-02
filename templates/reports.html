@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block body %}
+<h1>Reports</h1>
+<div class="card"><h2>Date range</h2><div class="row"><div><label for="f">From</label><input id="f" type="date"></div><div><label for="t">To</label><input id="t" type="date" value="{{today}}"></div></div>
+<p class="mute">Applies to the sales and variance reports. Each report opens a print-ready page (use Print, then Save as PDF) and can also be downloaded as CSV for Excel.</p></div>
+<div class="grid">
+{% for k,l,m in [('sales','Sales with receipt lines','Every receipt line, void sales marked.'),('debtors','Aged debtors','Contractor balances in 30/60/90 day buckets.'),('stock','Stock valuation','Stock held at average cost.'),('variance','Stock variance','Physical count differences.')] %}
+<div class="card"><h2>{{l}}</h2><p class="mute">{{m}}</p><div class="row"><button class="small" onclick="go('{{k}}',0)">Open and print</button><button class="alt small" onclick="go('{{k}}',1)">Download CSV</button></div></div>{% endfor %}</div>
+<script>function go(k,csv){const q=new URLSearchParams();if(f.value)q.set('from',f.value);if(t.value)q.set('to',t.value);if(csv)q.set('csv',1);location='/report/'+k+'?'+q}</script>{% endblock %}

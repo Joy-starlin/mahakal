@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block body %}
+<h1>New sale</h1>
+<form method="post" class="card">
+<table><thead><tr><th>Item</th><th class="n">In stock</th><th class="n hm">Retail</th><th class="n hm">Wholesale</th><th class="n">Price</th><th class="n">Qty</th></tr></thead><tbody>
+{% for p in products %}<tr><td>{{p.name}}<div class="mute sm">{{p.retail|ugx}} retail · {{p.wholesale|ugx}} at {{p.wholesale_min}}+</div></td><td class="n {{ 'bad' if p.stock<=p.reorder }}">{{p.stock}}</td><td class="n hm">{{p.retail|ugx}}</td>
+<td class="n hm">{{p.wholesale|ugx}} at {{p.wholesale_min}}+</td><td class="n price"></td>
+<td class="n"><input class="q" type="number" name="q{{p.id}}" min="0" max="{{p.stock}}" value="{{ form.get('q'~p.id,'') }}" data-rt="{{p.retail}}" data-wh="{{p.wholesale}}" data-min="{{p.wholesale_min}}" aria-label="Quantity of {{p.name}}"></td></tr>{% endfor %}</tbody></table>
+<div class="stat s1" style="margin:16px 0"><small>Sale total (UGX)</small><div class="big" id="total">0</div><small id="bal"></small></div>
+<label for="c">Customer</label><select id="c" name="customer">
+{% for c in customers %}<option value="{{c.id}}" {{ 'selected' if form.get('customer')==c.id|string }}>{{c.name}}{% if c.kind=='contractor' %} (owes UGX {{ cinfo[c.id][0]|ugx }}){% endif %}</option>{% endfor %}</select>
+<div class="grid">{% for m,l in [('cash','Cash'),('mobile','Mobile money'),('bank','Bank transfer'),('credit','Credit (contractors)')] %}
+<div><label for="pay_{{m}}">{{l}} (UGX)</label><div class="row"><input class="pay" id="pay_{{m}}" type="number" min="0" name="pay_{{m}}" value="{{ form.get('pay_'~m,'') }}">
+<button type="button" class="alt small" data-fill="{{m}}">Fill rest</button></div></div>{% endfor %}</div>
+<p><button>Complete sale</button></p>
+<p class="mute">Payments can be split across methods and must add up to the total. Wholesale prices apply from each item's threshold. Credit is checked for the limit and for invoices over 30 days old.</p></form>
+<script>
+const qs=[...document.querySelectorAll('.q')],pays=[...document.querySelectorAll('.pay')],n=v=>parseInt(v)||0,f=v=>v.toLocaleString();let TOT=0;
+function calc(){let t=0;qs.forEach(i=>{const q=n(i.value),p=q>=+i.dataset.min?+i.dataset.wh:+i.dataset.rt;t+=q*p;i.closest('tr').querySelector('.price').textContent=q?f(p):''});
+TOT=t;total.textContent=f(t);const d=t-pays.reduce((s,i)=>s+n(i.value),0);bal.textContent=!t?'Enter quantities to start':d===0?'Payments match the total':d>0?f(d)+' still to assign':f(-d)+' over the total'}
+document.querySelectorAll('.q,.pay').forEach(i=>i.addEventListener('input',calc));
+document.querySelectorAll('[data-fill]').forEach(b=>b.onclick=()=>{const me=document.getElementById('pay_'+b.dataset.fill);const o=pays.filter(i=>i!==me).reduce((s,i)=>s+n(i.value),0);me.value=Math.max(TOT-o,0);calc()});calc();
+</script>{% endblock %}

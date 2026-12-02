@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% block body %}
+<h1>Store</h1>
+<div class="card"><h2>Gate passes</h2>
+<table><thead><tr><th>Pass</th><th>Customer</th><th class="n">Sale total</th><th>Status</th><th></th></tr></thead><tbody>
+{% for g in passes %}<tr><td><b>{{g.code}}</b> (sale {{g.sale_id}})</td><td>{{g.cust}}</td><td class="n">{{g.total|ugx}}</td>
+<td><span class="pill {{ 'bad' if g.status=='pending' else ('good' if g.status=='dispatched' else 'void') }}">{{g.status}}</span></td>
+<td>{% if g.status=='pending' %}<form method="post" action="{{ url_for('dispatch',gid=g.id) }}"><button type="button" class="small" onclick="ask(this,'Goods for {{g.code}} are loaded and the truck can leave?')">Confirm dispatch</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="5" class="mute">No gate passes yet. They appear when the counter completes a sale.</td></tr>{% endfor %}</tbody></table></div>
+<div class="grid">
+<form method="post" action="{{ url_for('grn') }}" class="card"><h2>Receive stock (GRN)</h2>
+<label for="gs">Supplier</label><select id="gs" name="supplier">{% for s in suppliers %}<option value="{{s.id}}">{{s.name}}</option>{% endfor %}</select>
+<label for="gp">Product</label><select id="gp" name="product">{% for p in products %}<option value="{{p.id}}">{{p.name}}</option>{% endfor %}</select>
+<label for="gi">Supplier invoice number</label><input id="gi" name="invoice" required>
+<div class="row"><div><label for="gq">Quantity</label><input id="gq" name="qty" type="number" min="1" required></div>
+<div><label for="gu">Unit cost (UGX)</label><input id="gu" name="unit_cost" type="number" min="1" required></div></div>
+<p><button>Add to stock</button></p><p class="mute">The product's average cost updates automatically.</p></form>
+<form method="post" action="{{ url_for('count') }}" class="card"><h2>Physical stock count</h2>
+<label for="cp">Product</label><select id="cp" name="product">{% for p in products %}<option value="{{p.id}}">{{p.name}} (system: {{p.stock}})</option>{% endfor %}</select>
+<label for="cc">Counted in the yard</label><input id="cc" name="physical" type="number" min="0" required>
+<p><button>Record count</button></p><p class="mute">Differences are corrected and logged for management.</p></form>
+<form method="post" action="{{ url_for('supplier_add') }}" class="card"><h2>Add supplier</h2>
+<label for="sn">Company name</label><input id="sn" name="name" required><label for="sc">Contact person</label><input id="sc" name="contact">
+<label for="sp">Phone</label><input id="sp" name="phone"><p><button>Save supplier</button></p></form></div>{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block body %}
+<h1>Sales history</h1><div class="card">
+<table><thead><tr><th>Sale</th><th>Time</th><th>Customer</th><th class="n">Total</th><th>Paid by</th><th>Status</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr><td><a href="{{ url_for('receipt',sid=r.id) }}">#{{r.id}}</a></td><td>{{r.created}}</td><td>{{r.cust}}</td><td class="n">{{r.total|ugx}}</td><td>{{r.pays}}</td>
+<td>{% if r.status=='void' %}<span class="pill void" title="{{r.void_reason}}">void</span>{% else %}<span class="pill {{ 'bad' if r.gps=='pending' else 'good' }}">{{r.gps}}</span>{% endif %}</td>
+<td>{% if session.role=='manager' and r.status=='active' %}<form method="post" action="{{ url_for('void',sid=r.id) }}"><input type="hidden" name="reason">
+<button type="button" class="alt small" onclick="ask(this,'Void sale #{{r.id}}? Stock returns to the shelf.','<label>Reason</label><input required>')">Void</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="7" class="mute">No sales yet. Complete one at the counter.</td></tr>{% endfor %}</tbody></table></div>{% endblock %}

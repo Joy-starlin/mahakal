@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block body %}
+<div class="card"><img class="doc-logo" src="{{ url_for('static', filename='logo.png') }}" alt="Mahakal General Traders"><h1>Mahakal General Traders: {{title}}</h1>
+<p class="mute">Generated {{now}} by {{session.name}}{% if fr or to %} · {{fr or 'start'}} to {{to or 'today'}}{% endif %}</p>
+<table><thead><tr>{% for c,num in cols %}<th class="{{ 'n' if num }}">{{c}}</th>{% endfor %}</tr></thead><tbody>
+{% for r in rows %}<tr>{% for v in r %}<td class="{{ 'n' if cols[loop.index0][1] }}">{% if cols[loop.index0][1] %}{% if kind=='sales' and loop.index0==0 %}<a href="{{ url_for('receipt',sid=v) }}">#{{v}}</a>{% else %}{{v|ugx}}{% endif %}{% else %}{{v}}{% endif %}</td>{% endfor %}</tr>
+{% else %}<tr><td colspan="{{cols|length}}" class="mute">Nothing to report for this selection.</td></tr>{% endfor %}
+{% if foot %}<tr>{% for v in foot %}<td class="n"><b>{% if v is number %}{{v|ugx}}{% else %}{{v}}{% endif %}</b></td>{% endfor %}</tr>{% endif %}</tbody></table>
+<p class="noprint"><button onclick="print()">Print or save as PDF</button> <a class="btn alt" href="{{ url_for('reports') }}">Back to reports</a></p></div>{% endblock %}

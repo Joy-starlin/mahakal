@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block body %}
+<img class="lg" src="{{ url_for('static', filename='logo.png') }}" alt="Mahakal General Traders">
+<form method="post" class="card" style="max-width:380px;margin:22px auto"><h1>Log in</h1>
+<label for="u">Username</label><input id="u" name="username" autocapitalize="none" autocomplete="username" autofocus required>
+<label for="p">Password</label><input id="p" name="password" type="password" autocomplete="current-password" required>
+<label class="row" style="margin:10px 0 0"><input type="checkbox" style="width:auto" onchange="p.type=this.checked?'text':'password'"> Show password</label>
+<p><button>Log in</button></p><p class="mute">Forgot your password? Ask the admin to reset it.</p></form>{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block body %}
+<h1>Dashboard</h1>
+<div class="grid"><div class="stat s1"><small>Sales today (UGX)</small><div class="big">{{rev.r|ugx}}</div></div>
+<div class="stat s2"><small>Gross profit today (UGX)</small><div class="big">{{rev.g|ugx}}</div><small>{{ ((rev.g/rev.r*100)|round(1)) if rev.r else 0 }}% margin</small></div>
+<div class="stat s3"><small>Stock held at cost (UGX)</small><div class="big">{{stockval|ugx}}</div></div></div>
+<div class="grid">
+<div class="card"><h2>Today's takings</h2><table><tbody>
+{% for t in takings %}<tr><td>{{t.method}}</td><td class="n">{{t.a|ugx}}</td></tr>{% else %}<tr><td class="mute">No sales yet today.</td><td></td></tr>{% endfor %}
+<tr><td>Debts collected</td><td class="n">{{collected|ugx}}</td></tr></tbody></table></div>
+<div class="card"><h2>Reorder now</h2><table><thead><tr><th>Item</th><th class="n">Stock</th><th class="n">Reorder at</th></tr></thead><tbody>
+{% for p in low %}<tr><td>{{p.name}}</td><td class="n bad">{{p.stock}}</td><td class="n">{{p.reorder}}</td></tr>{% else %}<tr><td colspan="3" class="good">Every item is above its reorder level.</td></tr>{% endfor %}</tbody></table></div></div>
+<div class="card"><h2>Aged debtors (UGX)</h2><table><thead><tr><th>Contractor</th><th class="n">0-30 days</th><th class="n">31-60</th><th class="n">61-90</th><th class="n">90+</th><th class="n">Total</th></tr></thead><tbody>
+{% for a in aged %}<tr><td>{{a.name}}</td><td class="n">{{a.b1|ugx}}</td><td class="n {{ 'bad' if a.b2 }}">{{a.b2|ugx}}</td><td class="n {{ 'bad' if a.b3 }}">{{a.b3|ugx}}</td><td class="n {{ 'bad' if a.b4 }}">{{a.b4|ugx}}</td><td class="n"><b>{{a.tot|ugx}}</b></td></tr>
+{% else %}<tr><td colspan="6" class="good">No outstanding credit.</td></tr>{% endfor %}</tbody></table></div>
+<div class="grid"><div class="card"><h2>Recent stock variances</h2><table><tbody>{% for v in variances %}<tr><td>{{v.detail}}</td></tr>{% else %}<tr><td class="mute">No stock counts recorded yet.</td></tr>{% endfor %}</tbody></table></div>
+<div class="card"><h2>Audit trail</h2><table><tbody>{% for a in audit %}<tr><td>{{a.ts}}</td><td>{{a.user}}</td><td>{{a.action}}</td><td>{{a.detail}}</td></tr>{% endfor %}</tbody></table></div></div>{% endblock %}
